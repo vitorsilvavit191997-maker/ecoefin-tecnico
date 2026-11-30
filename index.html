@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f26b0f">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Ecoefin Técnico</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--or:#f26b0f;--or2:#fff0e5;--ink:#1b1d21;--mut:#5f656e;--bg:#f4f3f0;--card:#fff;--line:#e2dfd9;--ok:#1d8048;--bad:#c62828;--na:#6b7280}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--or);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1;line-height:1.1}
+header h1 small{display:block;font-size:12px;font-weight:500;opacity:.9}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0}
+#salvo{font-size:12px;opacity:0;transition:opacity .3s}
+#rede{font-size:12px;background:rgba(0,0,0,.25);padding:3px 8px;border-radius:10px;white-space:nowrap}
+#salvo.on{opacity:.95}
+nav{position:sticky;top:60px;z-index:4;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line)}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:14px;font-weight:600}
+main{max-width:720px;margin:0 auto;padding:12px 12px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;scroll-margin-top:120px}
+h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h2 .n{margin-left:auto;font-size:13px;color:var(--mut);font-weight:500}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.pri{background:var(--or);border-color:var(--or);color:#fff}
+button.ghost{border:0;background:none;color:var(--mut);padding:0 8px}
+button.x{border:0;background:none;color:var(--bad);font-size:22px;min-width:44px;padding:0}
+:focus-visible{outline:3px solid #ffb27a;outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.ck{border-top:1px solid var(--line);padding:10px 0}
+.ck:first-of-type{border-top:0}
+.ckt{font-weight:600;margin-bottom:6px;display:flex;gap:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.seg button{min-height:40px;font-size:14px}
+.seg .on.OK{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg .on.Falha{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg .on.NA{background:var(--na);border-color:var(--na);color:#fff}
+.ck input{padding:8px;font-size:15px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--or)}
+.tf{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line);padding:6px 0}
+.tf input[type=checkbox]{width:26px;height:26px;margin:9px 0 0;flex:none;accent-color:var(--ok)}
+.tf textarea{min-height:44px;padding:8px}
+.tf.feito textarea{text-decoration:line-through;color:var(--mut)}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) 52px 62px 36px;gap:6px;align-items:center;margin-bottom:6px}
+.mt input,.mt select{padding:8px 6px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.foto{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafafa}
+.foto img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.foto .row{padding:4px}
+.foto input{padding:6px;font-size:14px}
+.up{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+canvas#sig{user-select:none;-webkit-user-select:none;width:100%;height:170px;border:1px dashed #b9b4ab;border-radius:10px;background:#fff;touch-action:none;display:block}
+.fix{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:6}
+.fix button{flex:1;max-width:340px}
+.item{display:flex;gap:10px;align-items:center;cursor:pointer}
+.item b{display:block}
+.item .meta{font-size:14px;color:var(--mut)}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;background:var(--or2);color:#a54100;white-space:nowrap}
+.chip.fin{background:#e3f4ea;color:var(--ok)}
+.chip.env{background:#e6eefc;color:#1d4fb8}
+.fix.m4 button{padding:0 6px;font-size:14px}
+.st-ok{color:var(--ok);font-weight:600}.st-bad{color:var(--bad);font-weight:600}
+.vazio{text-align:center;color:var(--mut);padding:40px 10px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+#toast.on{opacity:1}
+.rel{background:#fff;border-radius:12px;padding:18px;border:1px solid var(--line)}
+.rh{display:flex;gap:12px;align-items:center;border-bottom:3px solid var(--or);padding-bottom:10px;margin-bottom:12px}
+.rh h3{margin:0;font-size:20px}
+.rh p{margin:0;font-size:12px;color:var(--mut)}
+.rel h4{margin:16px 0 6px;font-size:15px;color:#a54100;border-bottom:1px solid var(--line);padding-bottom:3px}
+.ri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:14px}
+.ri span{color:var(--mut)}
+.rel table{width:100%;border-collapse:collapse;font-size:13px}
+.rel td,.rel th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+.rel th{font-size:12px;color:var(--mut)}
+.s-OK{color:var(--ok);font-weight:700}.s-Falha{color:var(--bad);font-weight:700}.s-NA{color:var(--na)}
+.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rf figure{margin:0;break-inside:avoid}
+.rf img{width:100%;border-radius:6px;display:block}
+.rf figcaption{font-size:12px;color:var(--mut)}
+.ass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px;text-align:center;font-size:13px}
+.ass img{max-height:90px;max-width:100%}
+.ass div{border-top:1px solid #444;padding-top:4px}
+@media(max-width:420px){.g2,.ri{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ header,nav,.fix,.noprint,#toast{display:none!important}
+ body{background:#fff}main{padding:0;max-width:none}
+ .rel{border:0;padding:0}
+ @page{margin:12mm}
+}
+</style>
+</head>
+<body>
+<header>
+ <span id="logo"></span>
+ <h1>Ecoefin Técnico<small id="sub">Serviços em campo</small></h1>
+ <span id="salvo">✓ salvo</span><span id="rede" hidden>Sem internet</span>
+ <button id="home" class="noprint" hidden>Serviços</button>
+</header>
+<nav id="nav" hidden>
+ <a href="#s-dados">Dados</a><a href="#s-check">Checklist</a><a href="#s-tar">Tarefas</a><a href="#s-mat">Materiais</a><a href="#s-fot">Fotos</a><a href="#s-obs">Finalizar</a>
+</nav>
+<main id="main"><div class="vazio" id="carregando">Carregando o app…<br><small>Se esta mensagem não sumir, abra pelo link no Google Chrome (não pelo visualizador de arquivos).</small></div>
+<noscript><div class="vazio">Este visualizador não roda o app. Abra o link no Google Chrome.</div></noscript></main>
+<div class="fix" id="fix"></div>
+<div id="toast"></div>
+<script>
+window.onerror=function(m,s,l){var d=document.getElementById('main');if(d)d.insertAdjacentHTML('afterbegin','<div class="card" style="color:#c62828">Erro ao abrir o app: '+String(m).replace(/</g,'&'+'lt;')+' (linha '+l+'). Mande um print disso para o suporte.</div>')};
+</script>
+<script>
+{
+const SYS_URL='https:'+'/'+'/script.google.com/macros/s/AKfycbzljCGht17u1gehI2g-eUJF746Lk1rS6Y8cNW66oN3j5Pmsk7E_qZZ2TERzIqV6GTTX/exec';
+const EMP={nome:'Ecoefin Energia Solar',cnpj:'45.472.977/0001-40',wpp:'(32) 99928-0530',wppNum:'5532999280530'};
+const TEC=['Aldair','Junior','Leo','Leon'];
+const CK={
+'Usina solar – instalação':['EPIs e ferramentas isoladas conferidos (NR-10/NR-35)','Área de trabalho isolada e sinalizada','Telhado/estrutura em bom estado, sem telhas quebradas','Estrutura de fixação firme e vedada (sem infiltração)','Módulos sem trincas, manchas ou sujeira','Conectores MC4 crimpados, travados e do mesmo fabricante','Polaridade das strings conferida','Voc de cada string medida (anotar valores)','Aterramento de módulos e estrutura conectado','String box: fusíveis, DPS CC e seccionadora','Inversor fixado com ventilação livre','Quadro CA: disjuntor, DPS CA e cabos dimensionados','Tensão da rede medida antes de ligar (anotar)','Cabos identificados, organizados e protegidos','Inversor ligado, sem alarmes e gerando','Monitoramento configurado no Wi-Fi do cliente','Placa de advertência instalada','Cliente orientado (desligamento e app)','Local limpo e sobras recolhidas'],
+'Usina solar – manutenção':['EPIs conferidos','Limpeza dos módulos','Inspeção de trincas, manchas e hot spots','Reaperto da estrutura e das conexões CA','MC4 sem aquecimento ou derretimento','Voc/Isc das strings medidas (anotar)','Alarmes e histórico do inversor verificados','DPS e fusíveis em bom estado','Ventilação do inversor limpa','Monitoramento online','Geração comparada com o esperado','Local limpo'],
+'Elétrica':['EPIs conferidos e circuito desligado/bloqueado','Ausência de tensão testada','Cabos dimensionados conforme a carga','Disjuntores adequados aos cabos','DR em áreas molhadas','DPS no quadro','Condutor de proteção (terra) presente','Conexões firmes, sem emendas expostas','Circuitos identificados no quadro','Teste de funcionamento','Local limpo'],
+'Câmeras':['Pontos das câmeras definidos com o cliente','Câmeras fixadas e vedadas','Cabeamento protegido e identificado','Fonte/PoE e nobreak (se houver)','DVR/NVR configurado e gravando','HD reconhecido e gravação ativa','Acesso remoto no celular do cliente','Imagem noturna testada','Senhas entregues ao cliente','Local limpo'],
+'Ar-condicionado':['Circuito exclusivo com disjuntor adequado','Tensão do equipamento conferida (127/220 V)','Aterramento conectado','Suportes firmes e nivelados','Tubulação isolada e dreno com caimento','Vácuo realizado (anotar tempo)','Teste de vazamento','Pressões conferidas','Funcionamento testado','Cliente orientado e local limpo'],
+'Outro':['EPIs conferidos','Serviço testado','Local limpo']
+};
+const MATS=['Cabo solar 4 mm²','Cabo solar 6 mm²','Conector MC4 (par)','Cabo flexível 2,5 mm²','Cabo flexível 4 mm²','Cabo flexível 6 mm²','Cabo flexível 10 mm²','Disjuntor bipolar','Disjuntor monopolar','DPS CA','DPS CC','Fusível CC','String box','Eletroduto corrugado','Eletrocalha','Abraçadeira nylon','Terminal tubular','Haste de aterramento','Parafuso estrutural','Fita isolante','Caixa de passagem','Conector de câmera','Cabo de rede','Fonte 12 V'];
+const UN=['un','m','pç','cx','rolo','kg'];
+const $=s=>document.querySelector(s);
+const A='&',esc=v=>String(v??'').replace(/[&<>"']/g,c=>A+({'&':'amp','<':'lt','>':'gt','"':'quot',"'":'#39'}[c])+';');
+const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const hora=()=>new Date().toTimeString().slice(0,5);
+const fmtD=s=>s?s.split('-').reverse().join('/'):'';
+const logo=(f,b)=>`<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M35 3C14 3 4 14 4 27c0 4 1 7 3 9 2-9 8-16 17-20-7 5-12 11-14 19 3 1 5 1 8 1C32 36 37 22 35 3z" fill="${f}"/><path d="M23 13l-8 11h5l-2 9 9-12h-5l3-8z" fill="${b}"/></svg>`;
+$('#logo').innerHTML=logo('#fff','#f26b0f');
+const main=$('#main'),fix=$('#fix');
+let db=null,mem={},list=[],cur=null;
+
+function openDB(){return new Promise(r=>{setTimeout(r,1500);try{const q=indexedDB.open('ecoefin-tecnico',1);q.onupgradeneeded=()=>q.result.createObjectStore('s',{keyPath:'id'});q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})}
+const st=m=>db.transaction('s',m).objectStore('s');
+function getAll(){return new Promise(r=>{if(!db)return r(Object.values(mem));const q=st('readonly').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})}
+function put(o){o.atual=Date.now();if(!db){mem[o.id]=o;return Promise.resolve()}return new Promise(r=>{try{const q=st('readwrite').put(o);q.onsuccess=()=>r();q.onerror=()=>{toast('Erro ao salvar – memória do celular cheia?');r()}}catch(e){toast('Erro ao salvar');r()}})}
+function del(id){if(!db){delete mem[id];return Promise.resolve()}return new Promise(r=>{const q=st('readwrite').delete(id);q.onsuccess=q.onerror=()=>r()})}
+let tm;function save(){if(cur&&cur.enviado)cur.enviado='';clearTimeout(tm);tm=setTimeout(async()=>{await put(cur);const s=$('#salvo');s.classList.add('on');setTimeout(()=>s.classList.remove('on'),1200)},350)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+function novo(){const tipo='Usina solar – instalação';return{id:'s'+Date.now(),os:'',cliente:'',tel:'',endereco:'',tecnico:localStorageGet('nome')||localStorageGet('tec'),data:hoje(),inicio:hora(),fim:'',tipo,check:CK[tipo].map(t=>({t,st:'',obs:''})),tarefas:[],materiais:[],fotos:[],obs:'',pend:'',resp:'',assin:'',status:'aberto',criado:Date.now()}}
+function localStorageGet(k){try{return localStorage.getItem('eco-'+k)||''}catch(e){return''}}
+function localStorageSet(k,v){try{localStorage.setItem('eco-'+k,v)}catch(e){}}
+
+async function showList(){
+ cur=null;list=(await getAll()).sort((a,b)=>b.criado-a.criado);
+ $('#nav').hidden=true;$('#home').hidden=true;$('#sub').textContent='Serviços em campo';
+ main.innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Meus serviços</h2><span class="n" style="margin-left:auto;color:var(--mut);font-size:13px">${list.length} no celular</span></div>${(()=>{const n=list.filter(s=>s.status==='finalizado'&&!s.enviado).length;return n?`<div class="row" style="margin-top:10px;justify-content:space-between"><span class="st-bad">${n} finalizado(s) sem enviar ao sistema</span><button data-act="pend">Enviar agora</button></div>`:''})()}</div>`+
+ (list.length?list.map(s=>{const ok=s.check.filter(c=>c.st).length;return`<div class="card item" data-act="abrir" data-id="${esc(s.id)}">
+  <div style="flex:1"><b>${esc(s.cliente||'Sem nome de cliente')}</b><div class="meta">${s.os?'OS '+esc(s.os)+' · ':''}${esc(fmtD(s.data))} · ${esc(s.tipo)}</div>
+  <div class="bar"><i style="width:${s.check.length?Math.round(ok/s.check.length*100):0}%"></i></div></div>
+  <span class="chip ${s.enviado?'env':s.status==='finalizado'?'fin':''}">${s.enviado?'No sistema':s.status==='finalizado'?'Finalizado':'Em andamento'}</span></div>`}).join('')
+ :`<div class="vazio">Nenhum serviço ainda.<br>Toque em <b>Novo serviço</b> ao chegar no cliente.</div>`)+
+ `<div class="card noprint"><h2>Conexão com o sistema</h2>
+  <p class="hint">Use o mesmo login e senha do sistema de orçamentos. O relatório enviado vai para a OS e fica no seu nome.</p>
+  <div hidden><label for="c-url">Endereço do sistema (link que termina em /exec)</label><input id="c-url" value="${esc(localStorageGet('url'))}" placeholder="link do sistema terminado em /exec"></div>
+  <div class="g2"><div><label for="c-login">Login</label><input id="c-login" autocapitalize="none" value="${esc(localStorageGet('login'))}"></div>
+  <div><label for="c-senha">Senha</label><input id="c-senha" type="password" value="${esc(localStorageGet('senha'))}"></div></div>
+  <div class="row" style="margin-top:10px"><button class="pri" data-act="cfg">Salvar e testar</button><span id="c-st" class="hint" style="margin:0">${localStorageGet('nome')?'Conectado como '+esc(localStorageGet('nome')):''}</span></div></div>`+
+ `<div class="card noprint"><h2>Backup</h2><p class="hint">Os serviços ficam guardados só neste celular. Exporte um backup de vez em quando ou antes de trocar de aparelho.</p>
+  <div class="row wrap"><button data-act="exp">Exportar backup</button><label class="up" style="margin:0"><button tabindex="-1">Importar backup</button><input type="file" accept=".json,application/json" id="imp"></label></div></div>`;
+ fix.className='fix';fix.innerHTML=`<button class="pri" data-act="novo">+ Novo serviço</button>`;
+ window.scrollTo(0,0);
+}
+
+function showEdit(){
+ $('#nav').hidden=false;$('#home').hidden=false;$('#sub').textContent=cur.cliente||'Novo serviço';
+ main.innerHTML=['dados','check','tar','mat','fot','obs'].map(k=>`<section class="card" id="s-${k}"></section>`).join('');
+ secDados();secCheck();secTar();secMat();secFot();secObs();
+ fix.className='fix';fix.innerHTML=`<button class="pri" data-act="rel">Gerar relatório</button>`;
+ window.scrollTo(0,0);
+}
+const opt=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+function secDados(){$('#s-dados').innerHTML=`<h2>Dados do serviço</h2>
+ <div class="g2"><div><label for="f-os">Nº da OS</label><input id="f-os" data-f="os" value="${esc(cur.os)}" inputmode="numeric"></div>
+ <div><label for="f-data">Data</label><input id="f-data" type="date" data-f="data" value="${esc(cur.data)}"></div></div>
+ <label for="f-cli">Cliente</label><input id="f-cli" data-f="cliente" value="${esc(cur.cliente)}" autocomplete="off">
+ <div class="g2"><div><label for="f-tel">WhatsApp do cliente</label><input id="f-tel" type="tel" data-f="tel" value="${esc(cur.tel)}" placeholder="(32) 9...."></div>
+ <div><label for="f-tec">Técnico(s)</label><input id="f-tec" data-f="tecnico" list="l-tec" value="${esc(cur.tecnico)}"><datalist id="l-tec">${TEC.map(t=>`<option value="${t}">`).join('')}</datalist></div></div>
+ <label for="f-end">Endereço</label><input id="f-end" data-f="endereco" value="${esc(cur.endereco)}">
+ <label for="f-tipo">Tipo de serviço</label><select id="f-tipo" data-f="tipo">${opt(Object.keys(CK),cur.tipo)}</select>
+ <div class="g2"><div><label for="f-ini">Início</label><input id="f-ini" type="time" data-f="inicio" value="${esc(cur.inicio)}"></div>
+ <div><label for="f-fim">Término</label><input id="f-fim" type="time" data-f="fim" value="${esc(cur.fim)}"></div></div>`}
+function secCheck(){const c=cur.check,ok=c.filter(x=>x.st).length;
+ $('#s-check').innerHTML=`<h2>Checklist<span class="n">${ok}/${c.length}</span></h2><div class="bar"><i style="width:${c.length?ok/c.length*100:0}%"></i></div>`+
+ c.map((x,i)=>`<div class="ck"><div class="ckt"><span style="flex:1">${i+1}. ${esc(x.t)}</span><button class="ghost" data-act="delck" data-i="${i}" aria-label="Remover item">✕</button></div>
+  <div class="seg">${[['OK','OK'],['Falha','Falha'],['NA','N/A']].map(([v,l])=>`<button class="${v} ${x.st===v?'on':''}" data-act="st" data-i="${i}" data-v="${v}">${l}</button>`).join('')}</div>
+  <input data-arr="check" data-i="${i}" data-k="obs" value="${esc(x.obs)}" placeholder="Medição ou observação"></div>`).join('')+
+ `<div class="row" style="margin-top:10px"><input id="nck" placeholder="Adicionar item ao checklist"><button data-act="addck">+</button></div>`}
+function secTar(){const t=cur.tarefas,f=t.filter(x=>x.feito).length;
+ $('#s-tar').innerHTML=`<h2>Tarefas da OS<span class="n">${f}/${t.length} feitas</span></h2>
+ <p class="hint">Cole a mensagem da OS que veio pelo WhatsApp e toque em “Separar em tarefas”, ou adicione uma por uma.</p>
+ <textarea id="colar" placeholder="Cole aqui a mensagem da OS"></textarea>
+ <div class="row wrap" style="margin:6px 0 10px"><button data-act="colar">Separar em tarefas</button><button data-act="addt">+ Tarefa em branco</button></div>`+
+ (t.length?t.map((x,i)=>`<div class="tf ${x.feito?'feito':''}"><input type="checkbox" data-act="tf" data-i="${i}" ${x.feito?'checked':''} aria-label="Feito"><textarea rows="1" data-arr="tarefas" data-i="${i}" data-k="t">${esc(x.t)}</textarea><button class="x" data-act="delt" data-i="${i}" aria-label="Remover">×</button></div>`).join(''):'<p class="hint">Nenhuma tarefa ainda.</p>')}
+function secMat(){const m=cur.materiais;
+ $('#s-mat').innerHTML=`<h2>Materiais gastos<span class="n">${m.length} itens</span></h2><datalist id="l-mat">${MATS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
+ (m.length?`<div class="mt hint" style="margin:0 0 4px"><span>Material</span><span>Qtd</span><span>Un</span><span></span></div>`:'')+
+ m.map((x,i)=>`<div class="mt"><input list="l-mat" data-arr="materiais" data-i="${i}" data-k="n" value="${esc(x.n)}" placeholder="Material" aria-label="Material"><input inputmode="decimal" data-arr="materiais" data-i="${i}" data-k="q" value="${esc(x.q)}" aria-label="Quantidade"><select data-arr="materiais" data-i="${i}" data-k="u" aria-label="Unidade">${opt(UN,x.u)}</select><button class="x" data-act="delm" data-i="${i}" aria-label="Remover">×</button></div>`).join('')+
+ `<button data-act="addm" style="margin-top:4px">+ Material</button>`}
+function secFot(){const f=cur.fotos;
+ $('#s-fot').innerHTML=`<h2>Fotos<span class="n">${f.length}</span></h2>
+ <div class="row wrap" style="margin-bottom:10px"><label class="up" style="margin:0"><button class="pri" tabindex="-1">Tirar foto</button><input type="file" accept="image/\u002A" capture="environment" class="fotoin"></label>
+ <label class="up" style="margin:0"><button tabindex="-1">Da galeria</button><input type="file" accept="image/\u002A" multiple class="fotoin"></label></div>
+ <p class="hint">Dica: antes e depois, placa do inversor, string box, quadro e medições no multímetro.</p>
+ <div class="fotos">${f.map((x,i)=>`<div class="foto"><img src="${x.d}" alt=""><div class="row"><input data-arr="fotos" data-i="${i}" data-k="leg" value="${esc(x.leg)}" placeholder="Legenda"><button class="x" data-act="delf" data-i="${i}" aria-label="Remover foto">×</button></div></div>`).join('')}</div>`}
+function secObs(){$('#s-obs').innerHTML=`<h2>Finalizar</h2>
+ <label for="f-obs">Observações do serviço</label><textarea id="f-obs" data-f="obs">${esc(cur.obs)}</textarea>
+ <label for="f-pend">Pendências (o que ficou para depois)</label><textarea id="f-pend" data-f="pend">${esc(cur.pend)}</textarea>
+ <label for="f-resp">Nome de quem recebeu o serviço</label><input id="f-resp" data-f="resp" value="${esc(cur.resp)}">
+ <label>Assinatura do cliente</label><canvas id="sig"></canvas>
+ <div class="row" style="justify-content:space-between;margin-top:6px"><button class="ghost" data-act="limpa">Limpar assinatura</button>
+ <button data-act="finalizar">${cur.status==='finalizado'?'✓ Finalizado':'Marcar como finalizado'}</button></div>`;initSig()}
+function initSig(){const c=$('#sig');if(!c)return;const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
+ if(cur.assin){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=cur.assin}
+ let on=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{e.preventDefault();on=true;try{c.setPointerCapture(e.pointerId)}catch(_){};const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};
+ c.onpointermove=e=>{if(!on)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke()};
+ c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;cur.assin=c.toDataURL('image/png');save()}}
+
+function comp(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
+
+const SL={OK:'OK',Falha:'Falha',NA:'N/A'};
+function showRel(){
+ $('#nav').hidden=true;window.scrollTo(0,0);
+ main.innerHTML=relHTML(cur,false)+`<p class="hint noprint" id="env-st" style="text-align:center">${cur.enviado?'✓ Enviado ao sistema em '+esc(cur.enviado)+(cur.pdfUrl?` · <a href="${esc(cur.pdfUrl)}">abrir PDF</a>`:''):'Ainda não enviado ao sistema.'}</p>`;
+ fix.className='fix m4';
+ fix.innerHTML=`<button data-act="voltar">Voltar</button><button class="pri" data-act="enviar">Enviar ao sistema</button><button data-act="pdf">PDF</button><button data-act="wpp">WhatsApp</button>`;
+}
+const PDF_CSS=`body{font-family:Arial,Helvetica,sans-serif;color:#1b1d21;font-size:12px;margin:0}
+.rh{border-bottom:3px solid #f26b0f;padding-bottom:8px;margin-bottom:10px}.rh h3{margin:0;font-size:18px}.rh p{margin:0;font-size:11px;color:#5f656e}
+h4{margin:14px 0 5px;font-size:13px;color:#a54100;border-bottom:1px solid #ddd;padding-bottom:2px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e2dfd9;padding:4px;text-align:left;vertical-align:top}th{font-size:11px;color:#5f656e}
+.ri td{border:0;padding:2px 4px}.ri span{color:#5f656e}
+.s-OK{color:#1d8048;font-weight:bold}.s-Falha{color:#c62828;font-weight:bold}.s-NA{color:#6b7280}
+.ft td{border:0;width:50%;padding:4px}.ft img{width:100%}.ft small{color:#5f656e}
+.as td{border:0;text-align:center;width:50%;padding-top:24px}.as img{height:70px}.as div{border-top:1px solid #444;padding-top:3px;margin:0 20px}`;
+function relHTML(s,pdf){
+ const ok=s.check.filter(c=>c.st==='OK').length,fa=s.check.filter(c=>c.st==='Falha').length;
+ const info=[['Cliente',s.cliente],['OS',s.os||'—'],['Endereço',s.endereco||'—'],['Serviço',s.tipo],['Data',fmtD(s.data)+' · '+s.inicio+(s.fim?' às '+s.fim:'')],['Técnico(s)',s.tecnico||'—']];
+ const fotosHTML=pdf
+  ?`<table class="ft">${s.fotos.reduce((a,f,i)=>(i%2?a[a.length-1].push(f):a.push([f]),a),[]).map(r=>`<tr>${r.map(f=>`<td><img src="${f.d}"><br><small>${esc(f.leg)}</small></td>`).join('')}</tr>`).join('')}</table>`
+  :`<div class="rf">${s.fotos.map(f=>`<figure><img src="${f.d}" alt=""><figcaption>${esc(f.leg)}</figcaption></figure>`).join('')}</div>`;
+ const assHTML=pdf
+  ?`<table class="as"><tr><td>${s.assin?`<img src="${s.assin}"><br>`:''}<div>${esc(s.resp||'Cliente')}</div></td><td><div>${esc(s.tecnico||'Técnico')} – Ecoefin</div></td></tr></table>`
+  :`<div class="ass"><div style="border:0">${s.assin?`<img src="${s.assin}" alt="Assinatura">`:''}<div>${esc(s.resp||'Cliente')}</div></div><div style="border:0"><div style="margin-top:${s.assin?'94px':'0'}">${esc(s.tecnico||'Técnico')} – Ecoefin</div></div></div>`;
+ return `<div class="rel">
+ <div class="rh">${pdf?'{{LOGO}}':logo('#f26b0f','#fff')}<div style="flex:1"><h3>Relatório de serviço</h3><p>${EMP.nome} · CNPJ ${EMP.cnpj} · WhatsApp ${EMP.wpp}</p></div></div>
+ ${pdf?`<table class="ri">${[0,2,4].map(i=>`<tr><td><span>${info[i][0]}:</span> ${esc(info[i][1])}</td><td><span>${info[i+1][0]}:</span> ${esc(info[i+1][1])}</td></tr>`).join('')}</table>`
+ :`<div class="ri">${info.map(([k,v])=>`<div><span>${k}:</span> ${esc(v)}</div>`).join('')}</div>`}
+ <h4>Checklist (${ok} OK${fa?', '+fa+' com falha':''})</h4>
+ <table><thead><tr><th>Item</th><th>Situação</th><th>Observação</th></tr></thead><tbody>${s.check.map(c=>`<tr><td>${esc(c.t)}</td><td class="s-${c.st}">${SL[c.st]||'—'}</td><td>${esc(c.obs)}</td></tr>`).join('')}</tbody></table>
+ ${s.tarefas.length?`<h4>Tarefas da OS</h4><table><tbody>${s.tarefas.map(t=>`<tr><td style="width:28px">${t.feito?'✔':'○'}</td><td>${esc(t.t)}</td><td>${t.feito?'<span class="s-OK">Feito</span>':'<span class="s-Falha">Não feito</span>'}</td></tr>`).join('')}</tbody></table>`:''}
+ ${s.materiais.length?`<h4>Materiais utilizados</h4><table><thead><tr><th>Material</th><th style="text-align:right">Qtd</th><th>Un</th></tr></thead><tbody>${s.materiais.filter(m=>m.n).map(m=>`<tr><td>${esc(m.n)}</td><td style="text-align:right">${esc(m.q)}</td><td>${esc(m.u)}</td></tr>`).join('')}</tbody></table>`:''}
+ ${s.obs?`<h4>Observações</h4><p style="white-space:pre-wrap;margin:0">${esc(s.obs)}</p>`:''}
+ ${s.pend?`<h4>Pendências</h4><p style="white-space:pre-wrap;margin:0">${esc(s.pend)}</p>`:''}
+ ${s.fotos.length?`<h4>Fotos</h4>${fotosHTML}`:''}
+ ${assHTML}
+ </div>`;
+}
+function resumo(s=cur){const L=[`*Relatório de serviço – Ecoefin*`,`Cliente: ${s.cliente}`+(s.os?` | OS ${s.os}`:''),`Data: ${fmtD(s.data)} ${s.inicio}${s.fim?'–'+s.fim:''}`,`Técnico(s): ${s.tecnico}`,`Serviço: ${s.tipo}`];
+ const ok=s.check.filter(c=>c.st==='OK').length,fa=s.check.filter(c=>c.st==='Falha');L.push(`Checklist: ${ok}/${s.check.length} OK`+(fa.length?`, ${fa.length} com falha`:''));
+ fa.forEach(c=>L.push(`  ⚠ ${c.t}${c.obs?' – '+c.obs:''}`));
+ if(s.tarefas.length){L.push('*Tarefas:*');s.tarefas.forEach(t=>L.push(`${t.feito?'✅':'⬜'} ${t.t}`))}
+ const m=s.materiais.filter(x=>x.n);if(m.length){L.push('*Materiais:*');m.forEach(x=>L.push(`- ${x.q} ${x.u} ${x.n}`))}
+ if(s.obs)L.push('*Obs:* '+s.obs);if(s.pend)L.push('*Pendências:* '+s.pend);
+ L.push(`Fotos: ${s.fotos.length} (no PDF)`);return L.join('\n')}
+
+const GAS=!!(window.google&&google.script&&google.script.run);
+async function chamar(dados){
+const url=localStorageGet('url')||SYS_URL,login=localStorageGet('login'),senha=localStorageGet('senha');
+ if(GAS){if(!login||!senha)return{ok:false,erro:'Informe login e senha na tela inicial.'};
+  return new Promise(res=>google.script.run.withSuccessHandler(r=>res(r||{ok:false,erro:'Sem resposta do sistema'})).withFailureHandler(e=>res({ok:false,erro:navigator.onLine?String(e&&e.message||e):'Sem internet. O relatório fica salvo no celular – envie quando tiver sinal.'})).relatorioApp(Object.assign({app:'ecoefin-tecnico',login,senha},dados)))}
+ if(!url.startsWith('https:'+'/'+'/script.google'))return{ok:false,erro:'Configure o endereço do sistema na tela inicial (Conexão com o sistema).'};
+ if(!login||!senha)return{ok:false,erro:'Informe login e senha na tela inicial.'};
+ if(!navigator.onLine)return{ok:false,erro:'Sem internet. O relatório fica salvo no celular – envie quando tiver sinal.'};
+ try{const r=await fetch(url,{method:'POST',body:JSON.stringify(Object.assign({app:'ecoefin-tecnico',login,senha},dados))});
+  const j=await r.json();return j&&typeof j==='object'?j:{ok:false,erro:'Resposta inválida do sistema'}}
+ catch(e){return{ok:false,erro:'Não foi possível falar com o sistema. Verifique a internet e o endereço (a implantação precisa estar como “Qualquer pessoa”).'}}
+}
+async function enviar(s){
+ const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${PDF_CSS}</style></head><body>${relHTML(s,true)}</body></html>`;
+ const dados=Object.assign({},s,{fotos:s.fotos.map(f=>({leg:f.leg}))});
+ const r=await chamar({acao:'relatorio',appId:s.id,html,resumo:resumo(s),dados});
+ if(r.ok){s.enviado=new Date().toLocaleString('pt-BR');s.pdfUrl=r.pdfUrl||'';await put(s)}
+ return r;
+}
+
+main.addEventListener('input',e=>{const t=e.target;if(!cur)return;
+ if(t.dataset.f){cur[t.dataset.f]=t.value;if(t.dataset.f==='cliente')$('#sub').textContent=t.value||'Novo serviço';if(t.dataset.f==='tecnico')localStorageSet('tec',t.value);if(t.dataset.f!=='tipo')save()}
+ else if(t.dataset.arr){cur[t.dataset.arr][+t.dataset.i][t.dataset.k]=t.value;save()}});
+main.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='f-tipo'){const marcado=cur.check.some(c=>c.st||c.obs);if(!marcado||confirm('Trocar o checklist pelo do novo tipo de serviço? As marcações atuais serão apagadas.')){cur.check=CK[t.value].map(x=>({t:x,st:'',obs:''}));secCheck()}save()}
+ if(t.classList.contains('fotoin')&&t.files.length){toast('Processando foto…');for(const f of t.files){const d=await comp(f);if(d)cur.fotos.push({d,leg:''})}t.value='';secFot();save()}
+ if(t.id==='imp'&&t.files[0]){try{const arr=JSON.parse(await t.files[0].text());let n=0;for(const o of [].concat(arr))if(o&&o.id&&o.check){await put(o);n++}toast(n+' serviço(s) importado(s)');showList()}catch(_){toast('Arquivo de backup inválido')}}});
+main.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(b)act(b,e)});
+fix.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b,e)});
+$('#home').onclick=async()=>{if(cur)await put(cur);showList()};
+async function act(b,e){const a=b.dataset.act,i=+b.dataset.i;
+ switch(a){
+ case 'novo':cur=novo();await put(cur);showEdit();break;
+ case 'abrir':cur=list.find(x=>x.id===b.dataset.id);if(cur)showEdit();break;
+ case 'st':cur.check[i].st=cur.check[i].st===b.dataset.v?'':b.dataset.v;save();{const y=window.scrollY;secCheck();window.scrollTo(0,y)}break;
+ case 'delck':cur.check.splice(i,1);save();secCheck();break;
+ case 'addck':{const v=$('#nck').value.trim();if(v){cur.check.push({t:v,st:'',obs:''});save();secCheck()}}break;
+ case 'tf':cur.tarefas[i].feito=b.checked;save();secTar();break;
+ case 'addt':cur.tarefas.push({t:'',feito:false});save();secTar();{const ts=document.querySelectorAll('.tf textarea');ts[ts.length-1]?.focus()}break;
+ case 'delt':cur.tarefas.splice(i,1);save();secTar();break;
+ case 'colar':{const v=$('#colar').value;const ls=v.split(/\n+/).map(l=>l.replace(/^\s*([-–•*▪➡✅☑️]+|\d+[.)-])\s{0,}/u,'').replace(/^\*(.*)\*$/,'$1').trim()).filter(l=>l.length>1);if(!ls.length){toast('Cole a mensagem da OS primeiro');break}ls.forEach(t=>cur.tarefas.push({t,feito:false}));save();secTar();toast(ls.length+' tarefa(s) adicionada(s)')}break;
+ case 'addm':cur.materiais.push({n:'',q:'1',u:'un'});save();secMat();{const ms=document.querySelectorAll('.mt input[list]');ms[ms.length-1]?.focus()}break;
+ case 'delm':cur.materiais.splice(i,1);save();secMat();break;
+ case 'delf':if(confirm('Remover esta foto?')){cur.fotos.splice(i,1);save();secFot()}break;
+ case 'limpa':cur.assin='';save();secObs();break;
+ case 'finalizar':cur.status=cur.status==='finalizado'?'aberto':'finalizado';if(cur.status==='finalizado'&&!cur.fim)cur.fim=hora();save();secObs();secDados();toast(cur.status==='finalizado'?'Serviço finalizado':'Serviço reaberto');break;
+ case 'rel':await put(cur);showRel();break;
+ case 'enviar':{b.disabled=true;const st=$('#env-st');st.textContent='Enviando…';const r=await enviar(cur);b.disabled=false;
+  st.innerHTML=r.ok?`<span class="st-ok">✓ Enviado ao sistema${r.osEncontrada?' na OS '+esc(r.osNumero):''} em nome de ${esc(r.tecnico)}</span>${r.osEncontrada?'':'<br><span class="st-bad">OS não encontrada no sistema – confira o número. O relatório ficou registrado sem OS.</span>'}`:`<span class="st-bad">${esc(r.erro)}</span>`}break;
+ case 'pend':{const ps=list.filter(s=>s.status==='finalizado'&&!s.enviado);let ok=0,err='';toast('Enviando '+ps.length+'…');for(const s of ps){const r=await enviar(s);if(r.ok)ok++;else err=r.erro}toast(ok+' enviado(s)'+(err?' · '+err:''));showList()}break;
+ case 'cfg':{localStorageSet('url',$('#c-url').value.trim()||SYS_URL);localStorageSet('login',$('#c-login').value.trim());localStorageSet('senha',$('#c-senha').value);
+  const st=$('#c-st');st.textContent='Testando…';const r=await chamar({acao:'ping'});
+  if(r.ok){localStorageSet('nome',r.nome);st.innerHTML=`<span class="st-ok">Conectado como ${esc(r.nome)}</span>`}else{localStorageSet('nome','');st.innerHTML=`<span class="st-bad">${esc(r.erro)}</span>`}}break;
+ case 'voltar':showEdit();break;
+ case 'pdf':toast('Escolha “Salvar como PDF” na tela de impressão');setTimeout(()=>{try{window.print()}catch(_){toast('Use o menu do navegador › Compartilhar › Imprimir')}},300);break;
+ case 'wpp':{const num=(cur.tel||'').replace(/\D/g,'');const para=num.length>=10?(num.startsWith('55')?num:'55'+num):EMP.wppNum;
+  const pick=num.length>=10&&!confirm('Enviar para o cliente?\nOK = cliente · Cancelar = escritório Ecoefin')?EMP.wppNum:para;
+  {const u='https:'+'/'+'/wa.me/'+pick+'?text='+encodeURIComponent(resumo());const w=window.open(u,'_blank');if(!w)location.href=u}}break;
+ case 'exp':{const all=await getAll();const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a2.download='ecoefin-backup-'+hoje()+'.json';document.body.appendChild(a2);a2.click();a2.remove();toast('Backup salvo em Downloads')}break;
+ }}
+window.addEventListener('resize',()=>{if($('#sig'))initSig()});
+const rede=()=>{$('#rede').hidden=navigator.onLine};window.addEventListener('online',rede);window.addEventListener('offline',rede);rede();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+openDB().then(showList).catch(e=>{db=null;showList()});
+}
+</script>
+</body>
+</html>
