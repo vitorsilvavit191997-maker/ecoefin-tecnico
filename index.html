@@ -71,6 +71,12 @@ canvas#sig{user-select:none;-webkit-user-select:none;width:100%;height:170px;bor
 .item .meta{font-size:14px;color:var(--mut)}
 .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;background:var(--or2);color:#a54100;white-space:nowrap}
 .chip.fin{background:#e3f4ea;color:var(--ok)}
+.rk-item{display:flex;gap:12px;align-items:center}
+.rk-eu{border-color:var(--or);background:var(--or2)}
+.rk-pos{font-size:24px;font-weight:800;min-width:42px;text-align:center}
+.rk-pts{font-size:24px;font-weight:800;color:var(--or);text-align:right;line-height:1}
+.rk-pts small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.rk-seg .on.rk{background:var(--or);border-color:var(--or);color:#fff}
 .chip.env{background:#e6eefc;color:#1d4fb8}
 .fix.m4 button{padding:0 6px;font-size:14px}
 .st-ok{color:var(--ok);font-weight:600}.st-bad{color:var(--bad);font-weight:600}
@@ -188,6 +194,7 @@ async function showList(){
  cur=null;list=(await getAll()).sort((a,b)=>b.criado-a.criado);
  $('#nav').hidden=true;$('#home').hidden=true;$('#sub').textContent='Serviços em campo';
  main.innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Meus serviços</h2><span class="n" style="margin-left:auto;color:var(--mut);font-size:13px">${list.length} no celular</span></div>${(()=>{const n=list.filter(s=>s.status==='finalizado'&&!s.enviado).length;return n?`<div class="row" style="margin-top:10px;justify-content:space-between"><span class="st-bad">${n} finalizado(s) sem enviar ao sistema</span><button data-act="pend">Enviar agora</button></div>`:''})()}</div>`+
+ `<div class="card item noprint" data-act="rank"><div style="flex:1"><b>🏆 Ranking da equipe</b><div class="meta">Quem mais concluiu serviços no mês e no ano</div></div><span class="chip">Ver</span></div>`+
  (list.length?list.map(s=>{const ok=s.check.filter(c=>c.st).length;return`<div class="card item" data-act="abrir" data-id="${esc(s.id)}">
   <div style="flex:1"><b>${esc(s.cliente||'Sem nome de cliente')}</b><div class="meta">${s.os?'OS '+esc(s.os)+' · ':''}${esc(fmtD(s.data))} · ${esc(s.tipo)}</div>
   <div class="bar"><i style="width:${s.check.length?Math.round(ok/s.check.length*100):0}%"></i></div></div>
@@ -202,6 +209,29 @@ async function showList(){
  `<div class="card noprint"><h2>Backup</h2><p class="hint">Os serviços ficam guardados só neste celular. Exporte um backup de vez em quando ou antes de trocar de aparelho.</p>
   <div class="row wrap"><button data-act="exp">Exportar backup</button><label class="up" style="margin:0"><button tabindex="-1">Importar backup</button><input type="file" accept=".json,application/json" id="imp"></label></div></div>`;
  fix.className='fix';fix.innerHTML=`<button class="pri" data-act="novo">+ Novo serviço</button>`;
+ window.scrollTo(0,0);
+}
+
+let rkPer='mes';
+async function showRank(atualizar){
+ cur=null;$('#nav').hidden=true;$('#home').hidden=false;$('#sub').textContent='Ranking da equipe';fix.className='fix';
+ fix.innerHTML=`<button data-act="rkatu">Atualizar ranking</button>`;
+ let d=null;try{d=JSON.parse(localStorageGet('rank')||'null')}catch(e){}
+ if(atualizar||!d){main.innerHTML=`<div class="vazio">Buscando o ranking…</div>`;const r=await chamar({acao:'ranking'});
+  if(r&&r.ok){d=r;localStorageSet('rank',JSON.stringify(r))}else if(!d){main.innerHTML=`<div class="card"><h2>Ranking da equipe</h2><p class="hint">${esc(r&&r.erro||'Não foi possível buscar o ranking.')}</p><p class="hint">O ranking precisa de internet e do seu login salvo em “Conexão com o sistema”.</p></div>`;return}else toast(r&&r.erro||'Sem internet – mostrando o último ranking')}
+ const pts=x=>x[rkPer].os+x[rkPer].rel;
+ const L=d.lista.slice().sort((a,b)=>pts(b)-pts(a)||b[rkPer].os-a[rkPer].os||String(a.nome).localeCompare(String(b.nome)));
+ const top=Math.max(1,...L.map(pts));const med=['🥇','🥈','🥉'];let pos=0,ant=null;
+ main.innerHTML=`<div class="card"><h2>Ranking da equipe<span class="n">atualizado ${esc(d.atualizado)}</span></h2>
+  <div class="seg rk-seg" style="grid-template-columns:1fr 1fr"><button class="${rkPer==='mes'?'on rk':''}" data-act="rkper" data-v="mes">${esc(d.mes)}</button><button class="${rkPer==='ano'?'on rk':''}" data-act="rkper" data-v="ano">Ano ${esc(d.ano)}</button></div>
+  <p class="hint">Cada OS concluída vale 1 ponto e cada relatório enviado pelo app vale 1 ponto.</p></div>`+
+  (L.length?L.map((x,i)=>{const p=pts(x);if(p!==ant){pos=i+1;ant=p}const eu=x.id===d.eu;
+  return`<div class="card rk-item${eu?' rk-eu':''}"><span class="rk-pos">${p>0&&pos<=3?med[pos-1]:pos+'º'}</span>
+  <div style="flex:1;min-width:0"><b>${esc(x.nome)}${eu?' <span class="chip">você</span>':''}</b>
+  <div class="bar"><i style="width:${Math.round(p*100/top)}%"></i></div>
+  <div class="meta">${x[rkPer].os} OS concluída${x[rkPer].os===1?'':'s'} · ${x[rkPer].rel} relatório${x[rkPer].rel===1?'':'s'}</div></div>
+  <span class="rk-pts">${p}<small>pts</small></span></div>`}).join('')
+  :`<div class="vazio">Nenhum técnico ativo cadastrado.</div>`);
  window.scrollTo(0,0);
 }
 
@@ -374,6 +404,9 @@ async function act(b,e){const a=b.dataset.act,i=+b.dataset.i;
  case 'wpp':{const num=(cur.tel||'').replace(/\D/g,'');const para=num.length>=10?(num.startsWith('55')?num:'55'+num):EMP.wppNum;
   const pick=num.length>=10&&!confirm('Enviar para o cliente?\nOK = cliente · Cancelar = escritório Ecoefin')?EMP.wppNum:para;
   {const u='https:'+'/'+'/wa.me/'+pick+'?text='+encodeURIComponent(resumo());const w=window.open(u,'_blank');if(!w)location.href=u}}break;
+ case 'rank':showRank();break;
+ case 'rkatu':showRank(true);break;
+ case 'rkper':rkPer=b.dataset.v;showRank();break;
  case 'exp':{const all=await getAll();const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a2.download='ecoefin-backup-'+hoje()+'.json';document.body.appendChild(a2);a2.click();a2.remove();toast('Backup salvo em Downloads')}break;
  }}
 window.addEventListener('resize',()=>{if($('#sig'))initSig()});
