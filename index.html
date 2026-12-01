@@ -158,6 +158,32 @@ function novo(){const tipo='Usina solar – instalação';return{id:'s'+Date.now
 function localStorageGet(k){try{return localStorage.getItem('eco-'+k)||''}catch(e){return''}}
 function localStorageSet(k,v){try{localStorage.setItem('eco-'+k,v)}catch(e){}}
 
+/* ---------- solicitações de visita técnica ---------- */
+const VTIPOS=['Visita para orçamento','Vistoria técnica','Manutenção','Pós-venda / garantia','Outro'];
+const visGet=()=>{try{return JSON.parse(localStorage.getItem('eco-visitas')||'[]')}catch(e){return[]}};
+const visSet=a=>{try{localStorage.setItem('eco-visitas',JSON.stringify(a.slice(0,60)))}catch(e){}};
+const visSt=v=>!v.numero?['Não enviada','']:v.status==='Agendada'?['Marcada'+(v.quando?' '+new Date(v.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''),'fin']:v.status==='Realizada'?['Realizada','fin']:v.status==='Cancelada'?['Cancelada','']:['Aguardando o escritório','env'];
+function visCard(){const a=visGet(),pend=a.filter(v=>!v.numero).length;
+ return `<div class="card noprint"><h2>Visitas técnicas</h2><p class="hint">Pegou um cliente que precisa de visita? Preencha os dados e envie. O escritório liga para ele e marca o dia e horário.</p>
+ <button class="pri" data-act="vnova" style="width:100%">+ Solicitar visita técnica</button>
+ ${pend?`<div class="row" style="margin-top:10px;justify-content:space-between"><span class="st-bad">${pend} pedido(s) ainda não enviado(s)</span><button data-act="vpend">Enviar agora</button></div>`:''}
+ ${a.slice(0,8).map(v=>{const[t,c]=visSt(v);return`<div class="row" style="border-top:1px solid var(--line);padding:8px 0;margin-top:8px"><div style="flex:1"><b>${esc(v.cliente)}</b><div class="hint" style="margin:0">${v.numero?esc(v.numero)+' · ':''}${esc(v.tipo)}${v.respNome?' · '+esc(v.respNome):''}</div></div><span class="chip ${c}">${esc(t)}</span></div>`}).join('')}</div>`}
+function showVis(){cur=null;$('#nav').hidden=true;$('#home').hidden=false;$('#sub').textContent='Solicitar visita';
+ main.innerHTML=`<div class="card"><h2>Solicitar visita técnica</h2><p class="hint">Funciona sem internet: o pedido fica no celular e é enviado quando tiver sinal.</p>
+ <label for="v-nome">Nome do cliente *</label><input id="v-nome">
+ <label for="v-tel">Telefone / WhatsApp *</label><input id="v-tel" inputmode="tel">
+ <label for="v-end">Endereço / cidade</label><input id="v-end">
+ <label for="v-tipo">Tipo</label><select id="v-tipo">${VTIPOS.map(t=>`<option>${t}</option>`).join('')}</select>
+ <label for="v-mot">O que o cliente precisa</label><textarea id="v-mot" placeholder="ex.: quer orçamento de usina, conta de luz de R$ 600"></textarea>
+ <label for="v-cont">Melhor dia/horário para o escritório ligar</label><input id="v-cont" placeholder="ex.: depois das 17h"></div>`;
+ fix.className='fix';fix.innerHTML=`<button data-act="vcancel">Cancelar</button><button class="pri" data-act="venviar">Enviar ao escritório</button>`;window.scrollTo(0,0);$('#v-nome').focus()}
+let visEnviando=false;
+async function visEnviarPend(silent){if(visEnviando)return 0;visEnviando=true;let ok=0,err='';
+ try{for(const v of visGet().filter(x=>!x.numero)){const r=await chamar({acao:'visita',dados:{appId:v.appId,cliente:{nome:v.cliente,tel:v.tel,end:v.end},tipo:v.tipo,motivo:v.motivo,contato:v.contato}});
+  if(r.ok){const a=visGet(),x=a.find(y=>y.appId===v.appId);if(x){x.numero=r.numero;x.status=r.status;visSet(a)}ok++}else{err=r.erro;break}}}finally{visEnviando=false}
+ if(!silent)toast(ok?ok+' pedido(s) enviado(s) ao escritório':(err||'Nada para enviar'));return ok}
+async function visAtualizar(){if(!navigator.onLine||!localStorageGet('login'))return;await visEnviarPend(true);const r=await chamar({acao:'visitas'});
+ if(r.ok&&r.visitas){const a=visGet();let mud=false;for(const x of a){const y=r.visitas.find(z=>z.appId&&z.appId===x.appId);if(y&&(y.status!==x.status||y.quando!==x.quando||y.respNome!==x.respNome)){Object.assign(x,{status:y.status,quando:y.quando,respNome:y.respNome,numero:y.numero});mud=true}}if(mud){visSet(a);if(!cur&&$('#v-nome')==null)showList()}}}
 async function showList(){
  cur=null;list=(await getAll()).sort((a,b)=>b.criado-a.criado);
  $('#nav').hidden=true;$('#home').hidden=true;$('#sub').textContent='Serviços em campo';
@@ -167,7 +193,7 @@ async function showList(){
   <div class="bar"><i style="width:${s.check.length?Math.round(ok/s.check.length*100):0}%"></i></div></div>
   <span class="chip ${s.enviado?'env':s.status==='finalizado'?'fin':''}">${s.enviado?'No sistema':s.status==='finalizado'?'Finalizado':'Em andamento'}</span></div>`}).join('')
  :`<div class="vazio">Nenhum serviço ainda.<br>Toque em <b>Novo serviço</b> ao chegar no cliente.</div>`)+
- `<div class="card noprint"><h2>Conexão com o sistema</h2>
+ visCard()+`<div class="card noprint"><h2>Conexão com o sistema</h2>
   <p class="hint">Use o mesmo login e senha do sistema de orçamentos. O relatório enviado vai para a OS e fica no seu nome.</p>
   <div hidden><label for="c-url">Endereço do sistema (link que termina em /exec)</label><input id="c-url" value="${esc(localStorageGet('url'))}" placeholder="link do sistema terminado em /exec"></div>
   <div class="g2"><div><label for="c-login">Login</label><input id="c-login" autocapitalize="none" value="${esc(localStorageGet('login'))}"></div>
@@ -315,6 +341,14 @@ $('#home').onclick=async()=>{if(cur)await put(cur);showList()};
 async function act(b,e){const a=b.dataset.act,i=+b.dataset.i;
  switch(a){
  case 'novo':cur=novo();await put(cur);showEdit();break;
+ case 'vnova':showVis();break;
+ case 'vcancel':showList();break;
+ case 'vpend':await visEnviarPend(false);showList();break;
+ case 'venviar':{const v={appId:'v'+Date.now()+Math.random().toString(36).slice(2,6),cliente:$('#v-nome').value.trim(),tel:$('#v-tel').value.trim(),end:$('#v-end').value.trim(),tipo:$('#v-tipo').value,motivo:$('#v-mot').value.trim(),contato:$('#v-cont').value.trim(),criado:Date.now(),numero:'',status:''};
+  if(!v.cliente){toast('Informe o nome do cliente');$('#v-nome').focus();break}if(!v.tel){toast('Informe o telefone para o escritório ligar');$('#v-tel').focus();break}
+  visSet([v].concat(visGet()));b.disabled=true;
+  if(navigator.onLine){const n=await visEnviarPend(true);toast(n?'Pedido enviado ao escritório':'Sem conexão com o sistema – o pedido ficou salvo e será enviado depois')}else toast('Sem internet – o pedido ficou salvo e será enviado quando tiver sinal');
+  showList()}break;
  case 'abrir':cur=list.find(x=>x.id===b.dataset.id);if(cur)showEdit();break;
  case 'st':cur.check[i].st=cur.check[i].st===b.dataset.v?'':b.dataset.v;save();{const y=window.scrollY;secCheck();window.scrollTo(0,y)}break;
  case 'delck':cur.check.splice(i,1);save();secCheck();break;
@@ -345,7 +379,8 @@ async function act(b,e){const a=b.dataset.act,i=+b.dataset.i;
 window.addEventListener('resize',()=>{if($('#sig'))initSig()});
 const rede=()=>{$('#rede').hidden=navigator.onLine};window.addEventListener('online',rede);window.addEventListener('offline',rede);rede();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-openDB().then(showList).catch(e=>{db=null;showList()});
+openDB().then(showList).catch(e=>{db=null;showList()}).then(()=>visAtualizar().catch(()=>{}));
+window.addEventListener('online',()=>{visAtualizar().catch(()=>{})});
 }
 </script>
 </body>
