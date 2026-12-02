@@ -198,7 +198,7 @@ async function showList(){
  (list.length?list.map(s=>{const ok=s.check.filter(c=>c.st).length;return`<div class="card item" data-act="abrir" data-id="${esc(s.id)}">
   <div style="flex:1"><b>${esc(s.cliente||'Sem nome de cliente')}</b><div class="meta">${s.os?'OS '+esc(s.os)+' · ':''}${esc(fmtD(s.data))} · ${esc(s.tipo)}</div>
   <div class="bar"><i style="width:${s.check.length?Math.round(ok/s.check.length*100):0}%"></i></div></div>
-  <span class="chip ${s.enviado?'env':s.status==='finalizado'?'fin':''}">${s.enviado?'No sistema':s.status==='finalizado'?'Finalizado':'Em andamento'}</span></div>`}).join('')
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><span class="chip ${s.enviado?'env':s.status==='finalizado'?'fin':''}">${s.enviado?'No sistema':s.status==='finalizado'?'Finalizado':'Em andamento'}</span><button class="ghost" data-act="delserv" data-id="${esc(s.id)}" style="color:#c62828;font-size:14px;min-height:34px">🗑 Excluir</button></div></div>`}).join('')
  :`<div class="vazio">Nenhum serviço ainda.<br>Toque em <b>Novo serviço</b> ao chegar no cliente.</div>`)+
  visCard()+`<div class="card noprint"><h2>Conexão com o sistema</h2>
   <p class="hint">Use o mesmo login e senha do sistema de orçamentos. O relatório enviado vai para a OS e fica no seu nome.</p>
@@ -282,7 +282,8 @@ function secObs(){$('#s-obs').innerHTML=`<h2>Finalizar</h2>
  <label for="f-resp">Nome de quem recebeu o serviço</label><input id="f-resp" data-f="resp" value="${esc(cur.resp)}">
  <label>Assinatura do cliente</label><canvas id="sig"></canvas>
  <div class="row" style="justify-content:space-between;margin-top:6px"><button class="ghost" data-act="limpa">Limpar assinatura</button>
- <button data-act="finalizar">${cur.status==='finalizado'?'✓ Finalizado':'Marcar como finalizado'}</button></div>`;initSig()}
+ <button data-act="finalizar">${cur.status==='finalizado'?'✓ Finalizado':'Marcar como finalizado'}</button></div>
+ <div class="noprint" style="margin-top:22px;padding-top:14px;border-top:1px solid var(--line)"><p class="hint" style="margin:0 0 8px">Começou e não vai mais fazer este serviço? Exclua para tirar da sua lista.${cur.enviado?' O relatório que já foi enviado continua no sistema.':''}</p><button class="ghost" data-act="apagar" style="color:#c0392b;border-color:#c0392b">Excluir este serviço</button></div>`;initSig()}
 function initSig(){const c=$('#sig');if(!c)return;const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
  if(cur.assin){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=cur.assin}
  let on=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
@@ -392,6 +393,8 @@ async function act(b,e){const a=b.dataset.act,i=+b.dataset.i;
  case 'delf':if(confirm('Remover esta foto?')){cur.fotos.splice(i,1);save();secFot()}break;
  case 'limpa':cur.assin='';save();secObs();break;
  case 'finalizar':cur.status=cur.status==='finalizado'?'aberto':'finalizado';if(cur.status==='finalizado'&&!cur.fim)cur.fim=hora();save();secObs();secDados();toast(cur.status==='finalizado'?'Serviço finalizado':'Serviço reaberto');break;
+ case 'apagar':{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toque de novo para excluir';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Excluir este serviço'}},5000);break}clearTimeout(tm);const id=cur.id;cur=null;await del(id);toast('Serviço excluído.');showList()}break;
+ case 'delserv':{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='🗑 Excluir'}},5000);break}await del(b.dataset.id);toast('Serviço excluído.');showList()}break;
  case 'rel':await put(cur);showRel();break;
  case 'enviar':{b.disabled=true;const st=$('#env-st');st.textContent='Enviando…';const r=await enviar(cur);b.disabled=false;
   st.innerHTML=r.ok?`<span class="st-ok">✓ Enviado ao sistema${r.osEncontrada?' na OS '+esc(r.osNumero):''} em nome de ${esc(r.tecnico)}</span>${r.osEncontrada?'':'<br><span class="st-bad">OS não encontrada no sistema – confira o número. O relatório ficou registrado sem OS.</span>'}`:`<span class="st-bad">${esc(r.erro)}</span>`}break;
