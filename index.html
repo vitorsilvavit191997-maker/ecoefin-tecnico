@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -209,7 +210,7 @@ async function showList(){
  cur=null;list=(await getAll()).filter(x=>!x.visfotos).sort((a,b)=>b.criado-a.criado);
  $('#nav').hidden=true;$('#home').hidden=true;$('#sub').textContent='Serviços em campo';
  main.innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Meus serviços</h2><span class="n" style="margin-left:auto;color:var(--mut);font-size:13px">${list.length} no celular</span></div>${(()=>{const n=list.filter(s=>s.status==='finalizado'&&!s.enviado).length;return n?`<div class="row" style="margin-top:10px;justify-content:space-between"><span class="st-bad">${n} finalizado(s) sem enviar ao sistema</span><button data-act="pend">Enviar agora</button></div>`:''})()}</div>`+
- `<div class="card lembra noprint" id="lembra17" hidden><b>🔔 Já são 17h</b><p class="hint" style="margin:4px 0 8px">Mande o andamento do dia ou o relatório dos serviços abertos.</p><button class="pri" data-act="sinover" style="width:100%">Ver o que falta</button></div><div class="card item noprint" data-act="rank"><div style="flex:1"><b>🏆 Ranking da equipe</b><div class="meta">Quem mais concluiu serviços no mês e no ano</div></div><span class="chip">Ver</span></div>`+
+ `<div class="card noprint" style="border-color:var(--or);background:var(--or2)"><div class="row" style="justify-content:space-between;gap:10px"><div style="flex:1"><b>⏰ Ponto</b><div class="meta">Bate o ponto no Tecnoponto (precisa de internet)</div></div><button class="pri" data-act="ponto" style="min-height:48px;padding:0 18px">Bater ponto</button></div></div>`+`<div class="card lembra noprint" id="lembra17" hidden><b>🔔 Já são 17h</b><p class="hint" style="margin:4px 0 8px">Mande o andamento do dia ou o relatório dos serviços abertos.</p><button class="pri" data-act="sinover" style="width:100%">Ver o que falta</button></div><div class="card item noprint" data-act="rank"><div style="flex:1"><b>🏆 Ranking da equipe</b><div class="meta">Quem mais concluiu serviços no mês e no ano</div></div><span class="chip">Ver</span></div>`+
  (list.length?list.map(s=>{const ok=s.check.filter(c=>c.st).length;return`<div class="card item" data-act="abrir" data-id="${esc(s.id)}">
   <div style="flex:1"><b>${esc(s.cliente||'Sem nome de cliente')}</b><div class="meta">${s.os?'OS '+esc(s.os)+' · ':''}${esc(fmtD(s.data))} · ${esc(s.tipo)}</div>
   <div class="bar"><i style="width:${s.check.length?Math.round(ok/s.check.length*100):0}%"></i></div></div>
@@ -433,6 +434,7 @@ async function act(b,e){const a=b.dataset.act,i=+b.dataset.i;
   visSet([v].concat(visGet()));
   if(navigator.onLine){const n=await visEnviarPend(true);toast(n?'Pedido enviado ao escritório':'Sem conexão com o sistema – o pedido ficou salvo e será enviado depois')}else toast('Sem internet – o pedido ficou salvo e será enviado quando tiver sinal');
   showList()}break;
+ case 'ponto':if(!navigator.onLine){toast('Sem internet – conecte para bater o ponto');break}try{const w=window.open('https://web.tecnopontonuvem.com/','_blank');if(!w)location.href='https://web.tecnopontonuvem.com/'}catch(_){location.href='https://web.tecnopontonuvem.com/'}break;
  case 'sinover':e&&e.stopPropagation();$('#sino').click();break;
  case 'abrir':cur=list.find(x=>x.id===b.dataset.id);if(cur)showEdit();break;
  case 'st':cur.check[i].st=cur.check[i].st===b.dataset.v?'':b.dataset.v;save();{const y=window.scrollY;secCheck();window.scrollTo(0,y)}break;
