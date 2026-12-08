@@ -438,7 +438,7 @@ async function act(b,e){const a=b.dataset.act,i=+b.dataset.i;
   visSet([v].concat(visGet()));
   if(navigator.onLine){const n=await visEnviarPend(true);toast(n?'Pedido enviado ao escritório':'Sem conexão com o sistema – o pedido ficou salvo e será enviado depois')}else toast('Sem internet – o pedido ficou salvo e será enviado quando tiver sinal');
   showList()}break;
- case 'ponto':if(!navigator.onLine){toast('Sem internet – conecte para bater o ponto');break}{const q=Date.now();try{const w=window.open('https://web.tecnopontonuvem.com/','_blank');if(!w){pontoMarcar(q);location.href='https://web.tecnopontonuvem.com/';break}}catch(_){}pontoMarcar(q)}break;
+ case 'ponto':if(!navigator.onLine){toast('Sem internet – conecte para bater o ponto');break}{const q=Date.now();try{const w=window.open('https://web.tecnopontonuvem.com/#/batidaDePontoWeb','_blank');if(!w){pontoMarcar(q);location.href='https://web.tecnopontonuvem.com/#/batidaDePontoWeb';break}}catch(_){}pontoMarcar(q)}break;
  case 'sinover':e&&e.stopPropagation();$('#sino').click();break;
  case 'abrir':cur=list.find(x=>x.id===b.dataset.id);if(cur)showEdit();break;
  case 'st':cur.check[i].st=cur.check[i].st===b.dataset.v?'':b.dataset.v;save();{const y=window.scrollY;secCheck();window.scrollTo(0,y)}break;
